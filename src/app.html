@@ -1,0 +1,40 @@
+<h1 data-i18n="titolo">Visualizza e gestisci winmail.dat e altri formati anomali</h1>
+<p class="intro" data-i18n-html="introHtml">Apri i <b>winmail.dat</b> inviati da Outlook, i messaggi <b>.msg</b> e gli <b>.eml</b>: leggi la mail,
+scarica gli allegati, salvala come <b>.eml</b> (si apre con qualsiasi programma di posta) o stampala in PDF.</p>
+
+<label id="zona" class="zona" for="file">
+	<input type="file" id="file" accept=".dat,.msg,.eml,.mht,.mhtml,application/ms-tnef,application/vnd.ms-outlook,message/rfc822">
+	<span class="zona-titolo" data-i18n-html="zonaHtml">Trascina qui il file, oppure <u>sceglilo dal computer</u></span>
+	<span class="nota" data-i18n="zonaNota">winmail.dat, ATT00001.dat, .msg, .eml</span>
+</label>
+<p class="nota privacy" data-i18n="privacy">Il file viene letto dal tuo browser e non viene inviato al server.</p>
+
+<p id="errore" class="errore" role="alert" hidden></p>
+
+<section id="risultato" hidden aria-labelledby="oggetto">
+	<p id="percorso" class="nota percorso"></p>
+	<div class="messaggio">
+		<h2 id="oggetto"></h2>
+		<table id="intestazione" class="intestazione"></table>
+		<p id="riunione" class="riunione" hidden></p>
+		<ul id="avvisi" class="avvisi" hidden></ul>
+		<div class="azioni comandi">
+			<button type="button" class="pulsante" id="eml" data-i18n="salvaEml">Salva come .eml</button>
+			<button type="button" class="pulsante secondario" id="stampa" data-i18n="stampa">Stampa o salva in PDF</button>
+			<button type="button" class="pulsante secondario" id="zip" data-i18n="zip">Scarica tutti gli allegati (.zip)</button>
+			<button type="button" class="pulsante secondario" id="altro" data-i18n="altro">Apri un altro file</button>
+		</div>
+		<iframe id="corpo" title=""></iframe>
+	</div>
+	<h2 id="titolo-allegati"></h2>
+	<ul id="allegati" class="allegati"></ul>
+	<details id="incorporate" hidden><summary></summary><ul id="elenco-incorporate" class="allegati"></ul></details>
+	<details id="intestazioni-originali" hidden><summary data-i18n="intestazioniOriginali">Intestazioni originali</summary><pre id="testo-intestazioni"></pre></details>
+</section>
+
+<section class="spiegazione">
+	<h2 data-i18n="cosEtitolo">Che cos'è un winmail.dat</h2>
+	<p data-i18n="cosEtesto"></p>
+	<p data-i18n="cosEevitare"></p>
+	<p data-i18n-html="__SEGNALA__"></p>
+</section>

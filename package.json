@@ -1,0 +1,44 @@
+{
+  "name": "winmail-webviewer",
+  "version": "1.1.0",
+  "private": true,
+  "description": "View and manage winmail.dat (Outlook TNEF), .msg and .eml files entirely in the browser",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@kenjiuno/decompressrtf": "0.1.4",
+    "@kenjiuno/msgreader": "1.29.0",
+    "buffer": "6.0.3",
+    "dompurify": "3.5.1",
+    "fflate": "0.8.4",
+    "postal-mime": "4.2.1",
+    "string_decoder": "1.4.0"
+  },
+  "devDependencies": {
+    "@fontsource/atkinson-hyperlegible": "5.3.1",
+    "@fontsource/opendyslexic": "5.3.1",
+    "esbuild": "0.28.2"
+  },
+  "author": "Joram Marino",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jeymarino/winmail-webviewer"
+  },
+  "homepage": "https://jeymarino.github.io/winmail-webviewer/",
+  "bugs": {
+    "url": "https://github.com/jeymarino/winmail-webviewer/issues",
+    "email": "contact@joram.it"
+  },
+  "keywords": [
+    "winmail.dat",
+    "tnef",
+    "msg",
+    "eml",
+    "outlook",
+    "email",
+    "viewer"
+  ]
+}

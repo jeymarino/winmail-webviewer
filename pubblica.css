@@ -1,0 +1,89 @@
+/* winmail-webviewer — pagina pubblica
+   Copyright (C) 2026 Joram Marino — SPDX-License-Identifier: AGPL-3.0-or-later
+   Colori e caratteri come musaedu.org; «Alta leggibilità» come nella sua home:
+   la classe .leggibile su <html> passa il contenuto a OpenDyslexic con un po' più di spazio
+   tra lettere, parole e righe; la testata resta com'è, così il pulsante non si sposta. */
+
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; font-style: normal; font-display: swap; src: url("fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; font-style: normal; font-display: swap; src: url("fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; font-style: italic; font-display: swap; src: url("fonts/atkinson-hyperlegible-latin-400-italic.woff2") format("woff2"); }
+@font-face { font-family: "OpenDyslexic"; font-weight: 400; font-style: normal; font-display: swap; src: url("fonts/opendyslexic-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "OpenDyslexic"; font-weight: 700; font-style: normal; font-display: swap; src: url("fonts/opendyslexic-latin-700-normal.woff2") format("woff2"); }
+
+:root {
+	--musa-blu: #00264d; --musa-blu-chiaro: #0d4477; --musa-blu-tenue: #3d5070; --musa-oro: #f2c14e;
+	--musa-azione: #0a7f80; --musa-azione-scuro: #086a6b; --musa-azione-testo: #086a6b; --musa-azione-tinta: #e3f2f1;
+	--musa-bianco: #ffffff; --musa-fondo: #f4f6f9; --musa-bordo: #d5dbe4; --musa-bordo-tenue: #e8ecf2; --musa-bordo-forte: #9fb0c8;
+	--musa-font: "Atkinson Hyperlegible", Verdana, sans-serif;
+	--musa-fuoco: 0 0 0 2px var(--musa-blu), 0 0 0 5px var(--musa-oro);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: var(--musa-font); font-size: 17px; line-height: 1.55; color: var(--musa-blu); background: var(--musa-fondo); }
+a { color: var(--musa-azione-testo); text-underline-offset: 2px; }
+a:hover { color: var(--musa-blu); }
+:focus-visible { outline: none; box-shadow: var(--musa-fuoco); border-radius: 4px; }
+h1 { font-size: 2rem; line-height: 1.2; margin: 34px 0 12px; }
+h2 { font-size: 1.35rem; margin: 34px 0 10px; }
+code { font-size: .95em; background: var(--musa-bordo-tenue); padding: 1px 5px; border-radius: 4px; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+.nota { font-size: .92rem; color: var(--musa-blu-tenue); }
+.azioni { display: flex; flex-wrap: wrap; gap: 10px; }
+.pulsante { display: inline-block; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: 700;
+	border: 2px solid var(--musa-azione); background: var(--musa-azione); color: var(--musa-bianco); line-height: 1.2; }
+.pulsante:hover { background: var(--musa-azione-scuro); border-color: var(--musa-azione-scuro); color: var(--musa-bianco); }
+.pulsante.secondario { background: var(--musa-bianco); color: var(--musa-azione-testo); }
+.pulsante.secondario:hover { background: var(--musa-azione-tinta); color: var(--musa-azione-testo); }
+
+.salta { position: absolute; left: -9999px; top: 8px; z-index: 10; background: var(--musa-oro); color: var(--musa-blu); padding: 8px 14px; border-radius: 6px; font-weight: 700; }
+.salta:focus { left: 8px; }
+
+/* testata blu, come musaedu.org */
+.testata { background: var(--musa-blu); color: var(--musa-bianco); }
+.testata .wrap { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 20px; padding-top: 12px; padding-bottom: 12px; }
+.marchio { display: flex; align-items: center; gap: 12px; color: var(--musa-bianco); text-decoration: none; }
+.marchio:hover { color: var(--musa-oro); }
+.marchio b { font-size: 1.15rem; letter-spacing: .01em; }
+.strumenti { display: flex; align-items: center; gap: 8px; }
+.testata .lingue { display: flex; gap: 4px; }
+.testata .lingue a { color: var(--musa-bianco); text-decoration: none; font-weight: 700; font-size: .9rem; padding: 5px 9px; border: 1px solid transparent; border-radius: 6px; }
+.testata .lingue a:hover { background: rgba(255, 255, 255, .12); }
+.testata .lingue a[aria-current] { border-color: var(--musa-oro); color: var(--musa-oro); }
+.leggibilita { display: inline-flex; align-items: center; gap: 8px; margin-left: 8px; padding: 5px 10px; font: inherit; font-size: .9rem; font-weight: 700;
+	color: var(--musa-bianco); background: transparent; border: 1px solid rgba(255, 255, 255, .45); border-radius: 6px; cursor: pointer; }
+.leggibilita[hidden] { display: none; }
+.leggibilita .aa { font-family: "OpenDyslexic", var(--musa-font); font-size: 1rem; line-height: 1; }
+.leggibilita:hover { background: rgba(255, 255, 255, .12); }
+.leggibilita[aria-pressed="true"] { border-color: var(--musa-oro); color: var(--musa-oro); }
+
+main { padding-bottom: 40px; }
+.piede { background: var(--musa-blu); color: var(--musa-bianco); padding: 22px 0; font-size: .92rem; }
+.piede p { margin: 6px 0; }
+.piede a { color: var(--musa-oro); }
+.piede a:hover { color: var(--musa-bianco); }
+.piede .nota { color: #c7d1e0; font-size: .85rem; }
+
+/* alta leggibilità */
+html.leggibile main, html.leggibile .piede { font-family: "OpenDyslexic", var(--musa-font); }
+html.leggibile main, html.leggibile main *, html.leggibile .piede, html.leggibile .piede * { letter-spacing: .04em; word-spacing: .12em; }
+html.leggibile main { line-height: 1.7; }
+
+@media (max-width: 1000px) {
+	.leggibilita .etichetta { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+	.leggibilita { padding: 5px 8px; margin-left: 4px; }
+}
+@media (max-width: 560px) {
+	body { font-size: 16px; }
+	h1 { font-size: 1.6rem; margin-top: 24px; }
+	.marchio b { font-size: 1rem; }
+	.marchio img { width: 28px; height: 28px; }
+}
+@media (max-width: 400px) {
+	.wrap { padding: 0 16px; }
+	.testata .lingue { gap: 0; }
+	.testata .lingue a { padding: 5px 7px; }
+	.leggibilita { margin-left: 2px; padding: 5px 7px; }
+}
+@media print {
+	.testata, .piede, .salta { display: none; }
+}

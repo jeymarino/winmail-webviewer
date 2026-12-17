@@ -1,0 +1,35 @@
+/* winmail-webviewer — stile dell'app, sopra al foglio della pagina che la ospita */
+.intro { max-width: 52rem; }
+.zona { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center;
+  margin: 20px 0 8px; padding: 34px 20px; border: 2px dashed var(--musa-bordo); border-radius: 12px;
+  background: var(--musa-bianco); cursor: pointer; transition: border-color .15s, background .15s; }
+.zona:hover, .zona.sopra, .zona:focus-within { border-color: var(--musa-azione); background: var(--musa-azione-tinta); }
+.zona input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.zona-titolo { font-size: 1.15rem; font-weight: 700; }
+.privacy { margin-top: 0; }
+.errore { background: #fdecea; border: 1px solid #f5c2bd; border-left: 6px solid #c62828; border-radius: 8px; padding: 12px 16px; }
+.percorso { margin: 26px 0 8px; }
+.messaggio { background: var(--musa-bianco); border: 1px solid var(--musa-bordo); border-radius: 12px; padding: 18px 20px; }
+.messaggio h2 { margin: 0 0 10px; border: 0; padding: 0; font-size: 1.45rem; overflow-wrap: anywhere; }
+.intestazione { border-collapse: collapse; font-size: .95rem; }
+.intestazione th { text-align: left; vertical-align: top; padding: 2px 14px 2px 0; color: var(--musa-blu-tenue); font-weight: 400; white-space: nowrap; }
+.intestazione td { padding: 2px 0; overflow-wrap: anywhere; }
+.riunione { background: var(--musa-azione-tinta); border-radius: 8px; padding: 8px 12px; }
+.avvisi { margin: 12px 0 0; padding: 10px 14px 10px 32px; background: #fff8e1; border: 1px solid #f3e0a1; border-radius: 8px; font-size: .92rem; }
+.avvisi li { margin: 3px 0; }
+.comandi { margin: 16px 0; }
+.pulsante { font: inherit; cursor: pointer; }
+.pulsante:disabled { opacity: .5; cursor: not-allowed; }
+.pulsante.piccolo { padding: 4px 12px; font-size: .9rem; }
+#corpo { display: block; width: 100%; height: 300px; border: 1px solid var(--musa-bordo); border-radius: 8px; background: #fff; }
+.allegati { list-style: none; padding: 0; margin: 0; }
+.allegati li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 8px 0; border-bottom: 1px solid var(--musa-bordo-tenue, #e5e7eb); }
+.allegati .nome { font-weight: 700; overflow-wrap: anywhere; }
+.allegati .azioni-riga { margin-left: auto; display: flex; gap: 6px; }
+details { margin: 14px 0; }
+summary { cursor: pointer; font-weight: 700; }
+#testo-intestazioni { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .82rem; background: var(--musa-bianco);
+  border: 1px solid var(--musa-bordo); border-radius: 8px; padding: 10px; max-height: 24rem; overflow: auto; }
+.per-stampa { position: fixed; right: 0; bottom: 0; width: 0; height: 0; border: 0; }
+.collegamento { font: inherit; background: none; border: 0; padding: 0; color: var(--musa-azione-testo); text-decoration: underline; cursor: pointer; }
+.spiegazione { margin-top: 30px; }
