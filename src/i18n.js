@@ -71,7 +71,7 @@ const TESTI = {
     segnalaGithubHtml: (p) => `Per favore segnala eventuali bug e consigli a <a href="mailto:contact@joram.it">contact@joram.it</a> o <a href="${p.repo}/issues">su GitHub</a>.`,
     // piè di pagina
     versione: "Versione",
-    licenzaHtml: (p) => `software libero, licenza GNU AGPL 3.0: <a href="${p.repo}">codice sorgente su GitHub</a> (<a href="sorgenti.zip" download>archivio</a>)`,
+    licenzaHtml: (p) => `software libero, licenza GNU AGPL 3.0: <a href="${p.repo}">codice sorgente su GitHub</a> (segnala un problema <a href="${p.repo}/issues">su GitHub</a> o <a href="mailto:contact@joram.it">via email</a>)`,
     includeHtml: 'Include msgreader e decompressrtf (kenjiuno), postal-mime, DOMPurify e fflate: <a href="LICENZE.txt">licenze</a>.',
   },
 
@@ -129,7 +129,7 @@ const TESTI = {
     segnalaHtml: 'Please report bugs and suggestions to <a href="mailto:contact@joram.it">contact@joram.it</a>.',
     segnalaGithubHtml: (p) => `Please report bugs and suggestions to <a href="mailto:contact@joram.it">contact@joram.it</a> or <a href="${p.repo}/issues">on GitHub</a>.`,
     versione: "Version",
-    licenzaHtml: (p) => `free software, GNU AGPL 3.0 license: <a href="${p.repo}">source code on GitHub</a> (<a href="sorgenti.zip" download>archive</a>)`,
+    licenzaHtml: (p) => `free software, GNU AGPL 3.0 license: <a href="${p.repo}">source code on GitHub</a> (report a problem <a href="${p.repo}/issues">on GitHub</a> or <a href="mailto:contact@joram.it">by email</a>)`,
     includeHtml: 'Includes msgreader and decompressrtf (kenjiuno), postal-mime, DOMPurify and fflate: <a href="LICENZE.txt">licenses</a>.',
   },
 
@@ -187,7 +187,7 @@ const TESTI = {
     segnalaHtml: 'Por favor, comunica errores y sugerencias a <a href="mailto:contact@joram.it">contact@joram.it</a>.',
     segnalaGithubHtml: (p) => `Por favor, comunica errores y sugerencias a <a href="mailto:contact@joram.it">contact@joram.it</a> o <a href="${p.repo}/issues">en GitHub</a>.`,
     versione: "Versión",
-    licenzaHtml: (p) => `software libre, licencia GNU AGPL 3.0: <a href="${p.repo}">código fuente en GitHub</a> (<a href="sorgenti.zip" download>archivo</a>)`,
+    licenzaHtml: (p) => `software libre, licencia GNU AGPL 3.0: <a href="${p.repo}">código fuente en GitHub</a> (informa de un problema <a href="${p.repo}/issues">en GitHub</a> o <a href="mailto:contact@joram.it">por correo</a>)`,
     includeHtml: 'Incluye msgreader y decompressrtf (kenjiuno), postal-mime, DOMPurify y fflate: <a href="LICENZE.txt">licencias</a>.',
   },
 };

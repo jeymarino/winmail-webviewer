@@ -16,7 +16,7 @@ const nome = process.argv[2] || "pubblica";
 if (!/^[a-z0-9-]+$/.test(nome)) { console.error(`nome di variante non valido: ${nome}`); process.exit(1); }
 let V;
 if (nome === "pubblica") {
-  V = { dest: "dist", segnala: "segnalaGithubHtml", caratteri: true, pwa: true, file: ["pubblica.css", "favicon.svg", "leggibilita.js"] };
+  V = { dest: "dist", segnala: null, caratteri: true, pwa: true, file: ["pubblica.css", "favicon.svg", "leggibilita.js"] };
 } else {
   try { V = JSON.parse(readFileSync(`pagine/${nome}.json`, "utf8")); } catch {
     console.error(`variante sconosciuta: ${nome} (manca pagine/${nome}.json)`); process.exit(1);
@@ -42,7 +42,11 @@ const lingue = `<nav class="lingue" data-i18n-aria="lingua" aria-label="Lingua">
   + [["it", "IT", "Italiano"], ["en", "EN", "English"], ["es", "ES", "Español"]]
     .map(([l, s, n]) => `<a href="?lang=${l}" data-lingua="${l}" lang="${l}" hreflang="${l}" title="${n}">${s}</a>`).join("")
   + `</nav>`;
-const app = readFileSync("src/app.html", "utf8").replace("__SEGNALA__", V.segnala);
+// «segnala»: frase per le segnalazioni sotto il visualizzatore; nella pagina pubblica non c'è,
+// perché il piè di pagina rimanda già alle segnalazioni su GitHub e via email
+const app = V.segnala
+  ? readFileSync("src/app.html", "utf8").replace("__SEGNALA__", V.segnala)
+  : readFileSync("src/app.html", "utf8").replace(/^.*__SEGNALA__.*\n/m, "");
 const html = readFileSync(V.pagina, "utf8")
   .replace("__APP__", app).replace("__LINGUE__", lingue)
   .replaceAll("__VERSIONE__", versione).replaceAll("__PAGINA__", pagina);
