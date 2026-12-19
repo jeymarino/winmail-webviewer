@@ -10,6 +10,7 @@
 import { build } from "esbuild";
 import { zipSync } from "fflate";
 import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, statSync, copyFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { join } from "node:path";
 
 const nome = process.argv[2] || "pubblica";
@@ -160,10 +161,17 @@ if (V.pwa) {
     }
   };
   elenca(V.dest);
+  // nome della cache: versione e impronta dei file, così cambia a ogni pubblicazione che cambia
+  // qualcosa (anche a parità di versione) e il browser installa il service worker nuovo
+  const impronta = createHash("sha256");
+  for (const f of ["index.html", ...daConservare]) impronta.update(f).update(readFileSync(join(V.dest, f)));
+  const cache = `winmail-webviewer-${versione}-${impronta.digest("hex").slice(0, 12)}`;
   writeFileSync(`${V.dest}/sw.js`, `// winmail-webviewer ${versione} — service worker (generato da build.mjs)
 // SPDX-License-Identifier: AGPL-3.0-or-later
-const CACHE = "winmail-webviewer-${versione}";
-const FILE = ${JSON.stringify(["./", ...daConservare.filter((f) => f !== "index.html")])};
+// Prima la rete, sempre: con la rete si ha l'ultima versione pubblicata, e ogni risposta
+// aggiorna la copia conservata; senza rete si usa la copia conservata.
+const CACHE = "${cache}";
+const FILE = ${JSON.stringify(["./", ...daConservare])};
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILE)).then(() => self.skipWaiting()));
 });
@@ -175,13 +183,17 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const r = e.request;
   if (r.method !== "GET" || new URL(r.url).origin !== location.origin) return;
-  // pagina: prima la rete (per avere sempre l'ultima versione), senza rete la copia conservata
-  if (r.mode === "navigate") {
-    e.respondWith(fetch(r).catch(() => caches.match("./", { cacheName: CACHE })));
-    return;
-  }
-  // il resto: la copia conservata, se c'è (i file hanno ?v=versione nell'indirizzo)
-  e.respondWith(caches.match(r, { cacheName: CACHE, ignoreSearch: true }).then((x) => x || fetch(r)));
+  // una sola copia per file: senza ?v=… nell'indirizzo, la pagina sotto «./»
+  const u = new URL(r.url);
+  u.search = "";
+  const chiave = r.mode === "navigate" ? "./" : u.href;
+  e.respondWith(fetch(r).then((risposta) => {
+    if (risposta.ok) {
+      const copia = risposta.clone();
+      e.waitUntil(caches.open(CACHE).then((c) => c.put(chiave, copia)));
+    }
+    return risposta;
+  }).catch(() => caches.match(chiave, { cacheName: CACHE })));
 });
 `);
 }

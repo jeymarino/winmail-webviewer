@@ -1,6 +1,6 @@
 {
   "name": "winmail-webviewer",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "description": "View and manage winmail.dat (Outlook TNEF), .msg and .eml files entirely in the browser",
   "license": "AGPL-3.0-or-later",

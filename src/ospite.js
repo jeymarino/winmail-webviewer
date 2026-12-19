@@ -55,7 +55,18 @@ export function avviaOspite(apriFile) {
   }
   // service worker: solo sul web (https o localhost), non dentro l'app
   if (!nativo && "serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-    navigator.serviceWorker.register("sw.js").catch(() => { /* senza service worker funziona lo stesso, ma non senza rete */ });
+    // chiede subito se c'è una versione nuova del service worker (il browser lo farebbe più tardi)
+    navigator.serviceWorker.register("sw.js").then((r) => r.update()).catch(() => { /* senza service worker funziona lo stesso, ma non senza rete */ });
+    // quando subentra il service worker di una versione nuova, la pagina si ricarica una volta,
+    // purché non ci sia un messaggio aperto
+    const controllata = Boolean(navigator.serviceWorker.controller);
+    let ricaricata = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      const risultato = document.querySelector("#risultato");
+      if (!controllata || ricaricata || (risultato && !risultato.hidden)) return;
+      ricaricata = true;
+      location.reload();
+    });
   }
   avvisa("pronta");
 }
