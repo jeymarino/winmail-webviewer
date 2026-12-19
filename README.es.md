@@ -41,8 +41,14 @@ y extrae su contenido.
   y usa *Abrir con* (o configúrala como app predeterminada para los winmail.dat). Es una pequeña app
   nativa (macOS 12 o posterior, Apple Silicon e Intel) que contiene esta misma página: funciona sin
   conexión, guarda con la ventana *Guardar* del Mac e imprime con la ventana de impresión del Mac
-  (incluido *Guardar como PDF*). Su código fuente está en `macos/`; `bash macos/crea-app.sh` la
-  compila en un Mac con Xcode, y el workflow `macos.yml` la compila, firma y notariza en cada release.
+  (incluido *Guardar como PDF*).
+  La app no está firmada con un Developer ID de Apple, así que macOS la bloquea la primera vez:
+  ábrela una vez, luego ve a *Ajustes del Sistema › Privacidad y seguridad* y pulsa *Abrir igualmente*
+  (en macOS 14 y anteriores, clic derecho en la app › *Abrir*). Como alternativa, en el Terminal:
+  `xattr -dr com.apple.quarantine "/Applications/Winmail WebViewer.app"`.
+  Su código fuente está en `macos/`; `bash macos/crea-app.sh` la
+  compila en un Mac con Xcode, y el workflow `macos.yml` la compila en cada release (y la firma y
+  notariza, si están configurados los secretos descritos en el workflow).
 
 ## Compilar
 

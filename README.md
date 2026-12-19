@@ -41,8 +41,13 @@ opens it and extracts what is inside.
   and use *Open with* (or set it as the default app for winmail.dat files). It is a small native
   app (macOS 12 or later, Apple Silicon and Intel) that contains this same page: it works offline,
   saves with the Mac *Save* dialog and prints with the Mac print dialog (including *Save as PDF*).
+  The app is not signed with an Apple Developer ID, so macOS blocks it the first time: open it
+  once, then go to *System Settings › Privacy & Security* and click *Open Anyway* (on macOS 14 and
+  earlier, Control-click the app and choose *Open*). Alternatively, in Terminal:
+  `xattr -dr com.apple.quarantine "/Applications/Winmail WebViewer.app"`.
   Its source code is in `macos/`; `bash macos/crea-app.sh` builds it on a Mac with Xcode, and the
-  `macos.yml` workflow builds, signs and notarises it for every release.
+  `macos.yml` workflow builds it for every release (and signs and notarises it, if the signing
+  secrets described in the workflow are set).
 
 ## Build
 

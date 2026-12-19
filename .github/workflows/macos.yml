@@ -68,5 +68,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="$GITHUB_REF_NAME"
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "winmail-webviewer ${TAG#v}" --notes "winmail-webviewer ${TAG#v}"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            printf '%s\n' \
+              "- Web: https://jeymarino.github.io/winmail-webviewer/ (installable as an app from Chrome or Edge)" \
+              "- macOS app (macOS 12 or later, Apple Silicon and Intel): \`Winmail-WebViewer-${TAG#v}.dmg\`" \
+              "" \
+              "If the app is not signed with an Apple Developer ID, macOS blocks it the first time: see *Install it as an app* in the README." \
+              > "$RUNNER_TEMP/note.md"
+            gh release create "$TAG" --title "winmail-webviewer ${TAG#v}" --notes-file "$RUNNER_TEMP/note.md"
+          fi
           gh release upload "$TAG" macos/build/*.dmg macos/build/*.zip --clobber
