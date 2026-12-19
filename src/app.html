@@ -1,6 +1,20 @@
+<div class="apertura">
+<div>
 <h1 data-i18n="titolo">Visualizza e gestisci winmail.dat e altri formati anomali</h1>
 <p class="intro" data-i18n-html="introHtml">Apri i <b>winmail.dat</b> inviati da Outlook, i messaggi <b>.msg</b> e gli <b>.eml</b>: leggi la mail,
 scarica gli allegati, salvala come <b>.eml</b> (si apre con qualsiasi programma di posta) o stampala in PDF.</p>
+</div>
+<!--app-macos-->
+<div class="scarica-mac" data-solo-browser>
+	<a class="scarica-mac-pulsante" href="__REPO__/releases/latest/download/Winmail-WebViewer-macOS.dmg">
+		<img src="icone/icona-192.png" alt="" width="56" height="56">
+		<b data-i18n="macTitolo">Scarica l'app per macOS</b>
+		<span data-i18n="macNota">Gratis · macOS 12 o successivo · Apple Silicon e Intel</span>
+	</a>
+	<p class="nota" data-i18n-html="macPrimaVoltaHtml"></p>
+</div>
+<!--/app-macos-->
+</div>
 
 <label id="zona" class="zona" for="file">
 	<input type="file" id="file" accept=".dat,.msg,.eml,.mht,.mhtml,application/ms-tnef,application/vnd.ms-outlook,message/rfc822">

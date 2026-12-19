@@ -44,9 +44,13 @@ const lingue = `<nav class="lingue" data-i18n-aria="lingua" aria-label="Lingua">
   + `</nav>`;
 // «segnala»: frase per le segnalazioni sotto il visualizzatore; nella pagina pubblica non c'è,
 // perché il piè di pagina rimanda già alle segnalazioni su GitHub e via email
-const app = V.segnala
+let app = V.segnala
   ? readFileSync("src/app.html", "utf8").replace("__SEGNALA__", V.segnala)
   : readFileSync("src/app.html", "utf8").replace(/^.*__SEGNALA__.*\n/m, "");
+// pulsante per scaricare l'app per macOS: solo nella pagina pubblica
+app = V.pwa
+  ? app.replace(/<!--\/?app-macos-->\n/g, "").replaceAll("__REPO__", repo)
+  : app.replace(/<!--app-macos-->[\s\S]*?<!--\/app-macos-->\n/, "");
 const html = readFileSync(V.pagina, "utf8")
   .replace("__APP__", app).replace("__LINGUE__", lingue)
   .replaceAll("__VERSIONE__", versione).replaceAll("__PAGINA__", pagina);

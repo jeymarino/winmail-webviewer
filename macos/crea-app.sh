@@ -20,7 +20,7 @@ VERSIONE=$(node -p 'require("./package.json").version')
 BUILD=${BUILD:-1}
 OUT=macos/build
 APP="$OUT/$NOME.app"
-DMG="$OUT/Winmail-WebViewer-$VERSIONE.dmg"
+DMG="$OUT/Winmail-WebViewer-macOS.dmg"   # nome fisso: …/releases/latest/download/Winmail-WebViewer-macOS.dmg
 
 echo "== $NOME $VERSIONE ($BUILD)"
 rm -rf "$OUT"
@@ -86,6 +86,6 @@ if (( NOTARIZZA )); then
   xcrun stapler staple "$DMG"
 fi
 
-ditto -c -k --keepParent "$APP" "$OUT/Winmail-WebViewer-$VERSIONE.zip"
+ditto -c -k --keepParent "$APP" "$OUT/Winmail-WebViewer-macOS.zip"
 echo "== fatto:"
 ls -l "$OUT"

@@ -36,7 +36,7 @@ ne estrae il contenuto.
 - **Chrome o Edge (Windows, macOS, Linux, ChromeOS):** apri la pagina e scegli *Installa* (l'icona
   nella barra degli indirizzi, o il menu del browser). L'app installata funziona anche senza rete e
   compare in *Apri con* per i file `.dat`, `.msg` ed `.eml`.
-- **App per macOS:** scarica `Winmail-WebViewer-<versione>.dmg` dalle
+- **App per macOS:** scarica `Winmail-WebViewer-macOS.dmg` dalle
   [release](https://github.com/jeymarino/winmail-webviewer/releases), trascina l'app in Applicazioni
   e usa *Apri con* (o impostala come app predefinita per i winmail.dat). È una piccola app nativa
   (macOS 12 o successivo, Apple Silicon e Intel) che contiene questa stessa pagina: funziona senza

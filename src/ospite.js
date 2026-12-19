@@ -36,6 +36,10 @@ export function stampaNativa(html, titolo) {
 }
 
 export function avviaOspite(apriFile) {
+  // ciò che serve solo a chi usa la pagina nel browser (il pulsante per scaricare l'app per macOS)
+  // non compare dentro l'app né nella PWA installata
+  const installata = window.matchMedia?.("(display-mode: standalone)").matches;
+  if (nativo || installata) for (const el of document.querySelectorAll("[data-solo-browser]")) el.hidden = true;
   // app per macOS: il codice nativo chiama winmailApri con un indirizzo winmail://app/__file/… da leggere
   window.winmailApri = async (indirizzo, nome) => {
     const risposta = await fetch(indirizzo);
