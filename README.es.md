@@ -31,6 +31,19 @@ y extrae su contenido.
 - Imágenes incrustadas, invitaciones a reuniones (inicio, fin, lugar), cabeceras originales.
 - Interfaz en italiano, inglés y español; modo de alta legibilidad (OpenDyslexic, más espacio).
 
+## Instalarla como app
+
+- **Chrome o Edge (Windows, macOS, Linux, ChromeOS):** abre la página y elige *Instalar* (el icono
+  de la barra de direcciones, o el menú del navegador). La app instalada funciona sin conexión y
+  aparece en *Abrir con* para los archivos `.dat`, `.msg` y `.eml`.
+- **App para macOS:** descarga `Winmail-WebViewer-<versión>.dmg` de las
+  [releases](https://github.com/jeymarino/winmail-webviewer/releases), arrastra la app a Aplicaciones
+  y usa *Abrir con* (o configúrala como app predeterminada para los winmail.dat). Es una pequeña app
+  nativa (macOS 12 o posterior, Apple Silicon e Intel) que contiene esta misma página: funciona sin
+  conexión, guarda con la ventana *Guardar* del Mac e imprime con la ventana de impresión del Mac
+  (incluido *Guardar como PDF*). Su código fuente está en `macos/`; `bash macos/crea-app.sh` la
+  compila en un Mac con Xcode, y el workflow `macos.yml` la compila, firma y notariza en cada release.
+
 ## Compilar
 
 Node.js 22:

@@ -31,6 +31,19 @@ opens it and extracts what is inside.
 - Embedded images, meeting invitations (start, end, location), original headers.
 - Interface in Italian, English and Spanish; high-legibility mode (OpenDyslexic, more spacing).
 
+## Install it as an app
+
+- **Chrome or Edge (Windows, macOS, Linux, ChromeOS):** open the page and choose *Install*
+  (the icon in the address bar, or the browser menu). The installed app works offline and appears
+  in *Open with* for `.dat`, `.msg` and `.eml` files.
+- **macOS app:** download `Winmail-WebViewer-<version>.dmg` from the
+  [releases](https://github.com/jeymarino/winmail-webviewer/releases), drag the app to Applications
+  and use *Open with* (or set it as the default app for winmail.dat files). It is a small native
+  app (macOS 12 or later, Apple Silicon and Intel) that contains this same page: it works offline,
+  saves with the Mac *Save* dialog and prints with the Mac print dialog (including *Save as PDF*).
+  Its source code is in `macos/`; `bash macos/crea-app.sh` builds it on a Mac with Xcode, and the
+  `macos.yml` workflow builds, signs and notarises it for every release.
+
 ## Build
 
 Node.js 22:

@@ -16,7 +16,7 @@ const nome = process.argv[2] || "pubblica";
 if (!/^[a-z0-9-]+$/.test(nome)) { console.error(`nome di variante non valido: ${nome}`); process.exit(1); }
 let V;
 if (nome === "pubblica") {
-  V = { dest: "dist", segnala: "segnalaGithubHtml", caratteri: true, file: ["pubblica.css", "favicon.svg", "leggibilita.js"] };
+  V = { dest: "dist", segnala: "segnalaGithubHtml", caratteri: true, pwa: true, file: ["pubblica.css", "favicon.svg", "leggibilita.js"] };
 } else {
   try { V = JSON.parse(readFileSync(`pagine/${nome}.json`, "utf8")); } catch {
     console.error(`variante sconosciuta: ${nome} (manca pagine/${nome}.json)`); process.exit(1);
@@ -101,9 +101,11 @@ const aggiungi = (percorso, nelloZip, filtro = () => true) => {
 };
 const radice = `winmail-webviewer-${versione}`;
 for (const f of ["LICENSE", "README.md", "README.it.md", "README.es.md", "package.json", "package-lock.json", "build.mjs",
-  ".gitignore", ".github", "app.css", "pubblica.css", "favicon.svg", "leggibilita.js", "src"]) {
+  ".gitignore", ".github", "app.css", "pubblica.css", "favicon.svg", "leggibilita.js", "src", "icone"]) {
   aggiungi(f, `${radice}/${f}`);
 }
+// app per macOS: i sorgenti, non i prodotti della compilazione
+aggiungi("macos", `${radice}/macos`, (f) => !/\/(\.build|build)\//.test(f));
 // cornici delle pagine: quella pubblica e quella della variante compilata
 aggiungi("pagine", `${radice}/pagine`, (f) => /\/pubblica\.html$/.test(f) || f.includes(`/${nome}.`));
 for (const p of pacchetti) aggiungi(`node_modules/${p}`, `${radice}/dipendenze/${p}`);
@@ -111,6 +113,70 @@ for (const [p, files] of Object.entries(CARATTERI)) {
   aggiungi(`node_modules/${p}`, `${radice}/dipendenze/${p}`, (f) => /\/(LICENSE|package\.json|README\.md)$/.test(f) || files.some((x) => f.endsWith("/" + x)));
 }
 writeFileSync(`${V.dest}/sorgenti.zip`, zipSync(file, { level: 9, mtime: data }));
+
+// PWA (solo pagina pubblica): manifest con i «file handlers», icone e service worker per l'uso senza rete
+if (V.pwa) {
+  mkdirSync(`${V.dest}/icone`, { recursive: true });
+  for (const f of readdirSync("icone").sort()) copyFileSync(`icone/${f}`, `${V.dest}/icone/${f}`);
+  const manifest = {
+    name: "winmail-webviewer",
+    short_name: "winmail",
+    description: "View and manage winmail.dat (Outlook TNEF), .msg and .eml files",
+    id: "./", start_url: "./", scope: "./", display: "standalone",
+    background_color: "#f5f7fb", theme_color: "#00264d",
+    icons: [
+      { src: "icone/icona-192.png", sizes: "192x192", type: "image/png" },
+      { src: "icone/icona-512.png", sizes: "512x512", type: "image/png" },
+      { src: "icone/icona-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: "favicon.svg", sizes: "any", type: "image/svg+xml" },
+    ],
+    file_handlers: [{
+      action: "./",
+      accept: {
+        "application/vnd.ms-tnef": [".dat"],
+        "application/vnd.ms-outlook": [".msg"],
+        "message/rfc822": [".eml"],
+      },
+    }],
+    launch_handler: { client_mode: "focus-existing" },
+  };
+  writeFileSync(`${V.dest}/manifest.webmanifest`, JSON.stringify(manifest, null, 2) + "\n");
+  // il service worker conserva la pagina e tutto ciò che serve per aprirla senza rete;
+  // a ogni versione cambia nome della cache, così il browser scarica i file nuovi
+  const daConservare = [];
+  const elenca = (dir, pre = "") => {
+    for (const n of readdirSync(dir).sort()) {
+      const pieno = join(dir, n);
+      if (statSync(pieno).isDirectory()) elenca(pieno, pre + n + "/");
+      else if (!["sorgenti.zip", "LICENZE.txt", "VERSIONE", "sw.js"].includes(pre + n)) daConservare.push(pre + n);
+    }
+  };
+  elenca(V.dest);
+  writeFileSync(`${V.dest}/sw.js`, `// winmail-webviewer ${versione} — service worker (generato da build.mjs)
+// SPDX-License-Identifier: AGPL-3.0-or-later
+const CACHE = "winmail-webviewer-${versione}";
+const FILE = ${JSON.stringify(["./", ...daConservare.filter((f) => f !== "index.html")])};
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILE)).then(() => self.skipWaiting()));
+});
+self.addEventListener("activate", (e) => {
+  e.waitUntil(caches.keys()
+    .then((k) => Promise.all(k.filter((n) => n.startsWith("winmail-webviewer-") && n !== CACHE).map((n) => caches.delete(n))))
+    .then(() => self.clients.claim()));
+});
+self.addEventListener("fetch", (e) => {
+  const r = e.request;
+  if (r.method !== "GET" || new URL(r.url).origin !== location.origin) return;
+  // pagina: prima la rete (per avere sempre l'ultima versione), senza rete la copia conservata
+  if (r.mode === "navigate") {
+    e.respondWith(fetch(r).catch(() => caches.match("./", { cacheName: CACHE })));
+    return;
+  }
+  // il resto: la copia conservata, se c'è (i file hanno ?v=versione nell'indirizzo)
+  e.respondWith(caches.match(r, { cacheName: CACHE, ignoreSearch: true }).then((x) => x || fetch(r)));
+});
+`);
+}
 
 writeFileSync(`${V.dest}/VERSIONE`, versione + "\n");
 console.log("pacchetti inclusi: " + pacchetti.join(", "));

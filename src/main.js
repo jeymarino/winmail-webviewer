@@ -8,6 +8,7 @@ import DOMPurify from "dompurify";
 import { apri, formatoDi } from "./modello.js";
 import { creaEml, creaZip } from "./esporta.js";
 import { t, scegliLingua, impostaLingua, traduciPagina, locale, linguaCorrente } from "./i18n.js";
+import { nativo, avvisa, salvaNativo, stampaNativa, avviaOspite } from "./ospite.js";
 
 /* global __REPO__ */
 const PARAMETRI = { repo: __REPO__, suffissoTitolo: document.body.dataset.suffissoTitolo || "" };
@@ -44,6 +45,7 @@ function persona(x) {
 }
 
 function scarica(dati, nome, tipo = "application/octet-stream") {
+  if (nativo) { salvaNativo(dati, nome, tipo); return; }
   const url = URL.createObjectURL(new Blob([dati], { type: tipo }));
   const a = document.createElement("a");
   a.href = url; a.download = nome; a.rel = "noopener";
@@ -261,6 +263,7 @@ async function apriDati(dati, nome, figlio) {
     if (!figlio) pila = [];
     pila.push({ nome, m, corpo, dati });
     mostra();
+    if (!figlio) avvisa("aperto", { nome, oggetto: m.oggetto || "" });
   } catch (e) {
     console.error(e);
     mostraErrore(`${nome}: ${e.chiave ? t(e.chiave, e.param) : (e.message || e)}`);
@@ -310,6 +313,7 @@ function stampa() {
   doc.body.insertAdjacentHTML("afterbegin", `<div class="stlc-testa"><h1>${esc(m.oggetto || t("senzaOggetto"))}</h1>
     <table>${righe.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join("")}</table></div>`);
   doc.title = nomeBase(m);
+  if (nativo) { stampaNativa(srcdoc(doc), doc.title); return; }
   const f = document.createElement("iframe");
   f.setAttribute("sandbox", "allow-same-origin allow-modals");
   f.className = "per-stampa";
@@ -387,6 +391,7 @@ function avvia() {
   $("#stampa").addEventListener("click", stampa);
   $("#zip").addEventListener("click", scaricaTutti);
   $("#altro").addEventListener("click", () => input.click());
+  avviaOspite(apriFile);
 }
 
 avvia();

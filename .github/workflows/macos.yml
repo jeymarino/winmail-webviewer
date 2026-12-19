@@ -1,0 +1,72 @@
+# Compila l'app per macOS. A ogni tag vX.Y.Z la allega alla release (che crea, se manca);
+# si può anche avviare a mano (Actions › macOS app › Run workflow) per una prova.
+# Firma e notarizzazione avvengono solo se nei segreti del repository ci sono:
+#   MACOS_CERTIFICATO           certificato «Developer ID Application» esportato in .p12, in base64
+#   MACOS_CERTIFICATO_PASSWORD  la password del .p12
+#   APPLE_ID, APPLE_TEAM_ID, APPLE_PASSWORD (password specifica per app, da account.apple.com)
+name: macOS app
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  app:
+    runs-on: macos-15
+    env:
+      CERTIFICATO_PRESENTE: ${{ secrets.MACOS_CERTIFICATO != '' }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Certificato Developer ID
+        if: env.CERTIFICATO_PRESENTE == 'true'
+        env:
+          CERTIFICATO: ${{ secrets.MACOS_CERTIFICATO }}
+          PASSWORD_CERTIFICATO: ${{ secrets.MACOS_CERTIFICATO_PASSWORD }}
+        run: |
+          PORTACHIAVI="$RUNNER_TEMP/firma.keychain-db"
+          PASSWORD_PORTACHIAVI=$(uuidgen)
+          echo "$CERTIFICATO" | base64 --decode > "$RUNNER_TEMP/certificato.p12"
+          security create-keychain -p "$PASSWORD_PORTACHIAVI" "$PORTACHIAVI"
+          security set-keychain-settings -lut 3600 "$PORTACHIAVI"
+          security unlock-keychain -p "$PASSWORD_PORTACHIAVI" "$PORTACHIAVI"
+          security import "$RUNNER_TEMP/certificato.p12" -k "$PORTACHIAVI" -P "$PASSWORD_CERTIFICATO" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$PASSWORD_PORTACHIAVI" "$PORTACHIAVI"
+          security list-keychains -d user -s "$PORTACHIAVI" $(security list-keychains -d user | tr -d '"')
+          rm "$RUNNER_TEMP/certificato.p12"
+          IDENTITA=$(security find-identity -v -p codesigning "$PORTACHIAVI" | grep "Developer ID Application" | head -n 1 | sed -E 's/.*"(.*)".*/\1/')
+          [ -n "$IDENTITA" ] || { echo "nessuna identità Developer ID Application nel certificato"; exit 1; }
+          echo "FIRMA_ID=$IDENTITA" >> "$GITHUB_ENV"
+
+      - name: Compila l'app
+        env:
+          BUILD: ${{ github.run_number }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+        run: bash macos/crea-app.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: winmail-webviewer-macos
+          path: |
+            macos/build/*.dmg
+            macos/build/*.zip
+
+      - name: Allega alla release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="$GITHUB_REF_NAME"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "winmail-webviewer ${TAG#v}" --notes "winmail-webviewer ${TAG#v}"
+          gh release upload "$TAG" macos/build/*.dmg macos/build/*.zip --clobber
